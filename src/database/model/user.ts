@@ -1,66 +1,28 @@
-import { DataTypes, Model, Optional, UUIDV4 } from 'sequelize';
-import sequelize from '../index';
+import mongoose, { Schema, Document } from 'mongoose';
 
-interface UserAttributes {
-	id: string;
-	name: string;
-	password: string;
-	username: string;
-	email: string;
-	country?: string;
+interface UserAttributes extends Document {
+  name: string;
+  password: string;
+  username: string;
+  email: string;
+  country?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
-type UserCreationAttributes = Optional<UserAttributes, 'id'>;
-
-class User
-	extends Model<UserAttributes, UserCreationAttributes>
-	implements UserAttributes
-{
-	public id!: string;
-	public name!: string;
-	public country!: string;
-	public email!: string;
-	public username!: string;
-	public password!: string;
-
-	public readonly createdAt!: Date;
-	public readonly updatedAt!: Date;
-}
-
-User.init(
-	{
-		id: {
-			type: DataTypes.UUID,
-			defaultValue: UUIDV4,
-			primaryKey: true,
-		},
-		username: {
-			type: DataTypes.STRING(100),
-			allowNull: false,
-		},
-		name: {
-			type: DataTypes.STRING(100),
-			allowNull: false,
-		},
-		password: {
-			type: DataTypes.STRING,
-			allowNull: false,
-		},
-		country: {
-			type: DataTypes.STRING(100),
-			allowNull: false,
-		},
-		email: {
-			type: DataTypes.STRING(100),
-			allowNull: false,
-		}
-	},
-	{
-		sequelize,
-		modelName: 'User',
-		tableName: 'User',
-		timestamps: true,
-	},
+const UserSchema: Schema = new Schema(
+  {
+    username: { type: String, required: true, maxlength: 100 },
+    name: { type: String, required: true, maxlength: 100 },
+    password: { type: String, required: true },
+    country: { type: String, maxlength: 100 },
+    email: { type: String, required: true, maxlength: 100 },
+  },
+  {
+    timestamps: true,
+  }
 );
 
-export { User, UserAttributes, UserCreationAttributes };
+const User = mongoose.model<UserAttributes>('User', UserSchema);
+
+export { User, UserAttributes };

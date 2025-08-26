@@ -1,6 +1,6 @@
 import database from './database';
 import logger from './lib/logger';
-import express, {Application, NextFunction} from 'express';
+import express, { Application, NextFunction, Request, Response } from 'express';
 import http from 'http';
 import session from 'express-session';
 import helmet from 'helmet';
@@ -9,8 +9,8 @@ import registerRoutes from './routes';
 
 export default class App {
 
-    public express: Application;
-    public httpServer: http.Server;
+    public express!: Application;
+    public httpServer!: http.Server;
 
     
 
@@ -47,7 +47,7 @@ export default class App {
 		);
 		this.express.use(
 			session({
-				secret: process.env.SESSION_SECRET,
+				secret: process.env.SESSION_SECRET || 'default_session_secret',
 				resave: false,
 				saveUninitialized: false,
 			}),
@@ -80,9 +80,9 @@ export default class App {
 
     private async assertDatabaseConnection(): Promise<void> {
         try {
-            await database.authenticate();
-            await database.sync();
-            logger.info('Connection has been established successfully.');
+			// Wait for mongoose to connect
+			await database;
+			logger.info('Connection has been established successfully.');
         } catch (error) {
             logger.error('Unable to connect to the database:', error);
         }

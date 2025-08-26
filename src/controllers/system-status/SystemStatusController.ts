@@ -71,7 +71,11 @@ export default class SystemStatusController extends BaseController {
 		try {
 			const response: ISystemInfoResponse = {
 				cpus: os.cpus(),
-				network: os.networkInterfaces(),
+				network: Object.fromEntries(
+					Object.entries(os.networkInterfaces())
+						.filter(([_, v]) => Array.isArray(v))
+						.map(([k, v]) => [k, v as os.NetworkInterfaceInfo[]])
+				),
 				os: {
 					platform: process.platform,
 					version: os.release(),

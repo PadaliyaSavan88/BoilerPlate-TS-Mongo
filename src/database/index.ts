@@ -1,12 +1,13 @@
-import { Dialect, Sequelize } from 'sequelize';
+import mongoose from 'mongoose';
 import connection from './config';
 
-const { database, user, password, host, dbLogging } = connection;
+const { database, port, host, dbLogging } = connection;
 
-const sequelizeConnection = new Sequelize(database, user, password, {
-	host,
-	logging: dbLogging,
-	dialect: 'postgres' as Dialect,
-});
+const mongoUri = `mongodb://${host}:${port}/${database}`;
 
-export default sequelizeConnection;
+mongoose.set('debug', dbLogging);
+console.log('Mongo URI>>', mongoUri);
+
+const mongooseConnection = mongoose.connect(mongoUri);
+
+export default mongooseConnection;
